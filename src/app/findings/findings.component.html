@@ -1,0 +1,194 @@
+<div class="findings">
+    <div class="findings-header">
+        <h1>Security Findings</h1>
+        <p>Vulnerabilities and compliance issues detected across your healthcare applications</p>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-bar">
+        <div class="filter-group">
+            <label for="severity-filter">Severity:</label>
+            <select id="severity-filter" [(ngModel)]="filters.severity" (change)="applyFilters()" class="form-select">
+                <option value="">All</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="type-filter">Type:</label>
+            <select id="type-filter" [(ngModel)]="filters.type" (change)="applyFilters()" class="form-select">
+                <option value="">All Types</option>
+                <option value="sql-injection">SQL Injection</option>
+                <option value="xss">Cross-Site Scripting</option>
+                <option value="secrets">Exposed Secrets</option>
+                <option value="encryption">Encryption Issues</option>
+                <option value="authentication">Authentication</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="status-filter">Status:</label>
+            <select id="status-filter" [(ngModel)]="filters.status" (change)="applyFilters()" class="form-select">
+                <option value="">All</option>
+                <option value="open">Open</option>
+                <option value="in-progress">In Progress</option>
+                <option value="resolved">Resolved</option>
+            </select>
+        </div>
+
+        <div class="filter-group search-group">
+            <label for="search">Search:</label>
+            <input id="search" type="text" [(ngModel)]="filters.search" (input)="applyFilters()"
+                placeholder="Search findings..." class="form-input" />
+        </div>
+    </div>
+
+    <!-- Findings Table -->
+    <div class="findings-table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Severity</th>
+                    <th>Finding</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Compliance</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let finding of filteredFindings" (click)="selectFinding(finding)"
+                    [class.selected]="selectedFinding?.id === finding.id">
+                    <td>{{ finding.id }}</td>
+                    <td>
+                        <span class="severity-badge" [ngClass]="'severity-' + finding.severity">
+                            {{ finding.severity }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="finding-title">{{ finding.title }}</div>
+                        <div class="finding-type">{{ finding.type }}</div>
+                    </td>
+                    <td>
+                        <div class="file-path">{{ finding.file }}</div>
+                        <div class="line-number">Line {{ finding.lineNumber }}</div>
+                    </td>
+                    <td>
+                        <span class="status-badge" [ngClass]="'status-' + finding.status">
+                            {{ finding.status | titlecase }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="compliance-tags">
+                            <span class="compliance-tag hipaa">{{ finding.hipaaMapping }}</span>
+                            <span class="compliance-tag owasp">{{ finding.owaspMapping }}</span>
+                        </div>
+                    </td>
+                    <td>{{ finding.timestamp | date:'short' }}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-secondary btn-sm"
+                                (click)="viewDetails(finding); $event.stopPropagation()">
+                                View
+                            </button>
+                            <button class="btn btn-primary btn-sm"
+                                (click)="createGithubIssue(finding); $event.stopPropagation()">
+                                GitHub
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Finding Details Panel -->
+    <div class="details-panel" [class.open]="selectedFinding">
+        <div class="details-header">
+            <h3>Finding Details</h3>
+            <button class="close-btn" (click)="closeFindingDetails()">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd"
+                        d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="details-content" *ngIf="selectedFinding">
+            <div class="detail-section">
+                <h4>Overview</h4>
+                <div class="detail-item">
+                    <label>Severity:</label>
+                    <span class="severity-badge" [ngClass]="'severity-' + selectedFinding.severity">
+                        {{ selectedFinding.severity }}
+                    </span>
+                </div>
+                <div class="detail-item">
+                    <label>Status:</label>
+                    <span class="status-badge" [ngClass]="'status-' + selectedFinding.status">
+                        {{ selectedFinding.status | titlecase }}
+                    </span>
+                </div>
+                <div class="detail-item">
+                    <label>Type:</label>
+                    <span>{{ selectedFinding.type }}</span>
+                </div>
+                <div class="detail-item">
+                    <label>Description:</label>
+                    <p>{{ selectedFinding.description }}</p>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <h4>Location</h4>
+                <div class="detail-item">
+                    <label>File:</label>
+                    <code>{{ selectedFinding.file }}</code>
+                </div>
+                <div class="detail-item">
+                    <label>Line:</label>
+                    <span>{{ selectedFinding.lineNumber }}</span>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <h4>Evidence</h4>
+                <div class="code-block">
+                    <pre><code>{{ selectedFinding.evidence }}</code></pre>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <h4>Compliance Mapping</h4>
+                <div class="detail-item">
+                    <label>HIPAA Control:</label>
+                    <span class="compliance-tag hipaa">{{ selectedFinding.hipaaMapping }}</span>
+                </div>
+                <div class="detail-item">
+                    <label>OWASP Category:</label>
+                    <span class="compliance-tag owasp">{{ selectedFinding.owaspMapping }}</span>
+                </div>
+            </div>
+
+            <div class="detail-actions">
+                <button class="btn btn-primary" (click)="createGithubIssue(selectedFinding)">
+                    <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z" />
+                    </svg>
+                    Create GitHub Issue
+                </button>
+                <button class="btn btn-secondary" (click)="updateStatus(selectedFinding)">
+                    Update Status
+                </button>
+                <button class="btn btn-secondary" (click)="exportFinding(selectedFinding)">
+                    Export Report
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
