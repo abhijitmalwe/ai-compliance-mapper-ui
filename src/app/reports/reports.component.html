@@ -1,0 +1,228 @@
+<div class="reports">
+    <div class="reports-header">
+        <h1>Compliance Reports</h1>
+        <p>Generate and manage security and compliance assessment reports</p>
+
+        <div class="header-actions">
+            <button class="btn btn-secondary" (click)="generateReport()">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd"
+                        d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" />
+                </svg>
+                Generate New Report
+            </button>
+        </div>
+    </div>
+
+    <!-- Report Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <svg width="24" height="24" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd"
+                        d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm3 1h6v4H7V5zm8 8v2H5v-2h10z" />
+                </svg>
+            </div>
+            <div class="stat-content">
+                <h3>Total Reports</h3>
+                <div class="stat-value">{{ reports.length }}</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <svg width="24" height="24" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" />
+                </svg>
+            </div>
+            <div class="stat-content">
+                <h3>This Month</h3>
+                <div class="stat-value">8</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <svg width="24" height="24" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd"
+                        d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" />
+                </svg>
+            </div>
+            <div class="stat-content">
+                <h3>Scheduled</h3>
+                <div class="stat-value">3</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <svg width="24" height="24" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd"
+                        d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" />
+                </svg>
+            </div>
+            <div class="stat-content">
+                <h3>Storage Used</h3>
+                <div class="stat-value">2.4 GB</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports Table -->
+    <div class="reports-table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Report Name</th>
+                    <th>Type</th>
+                    <th>Date Generated</th>
+                    <th>Status</th>
+                    <th>Findings</th>
+                    <th>Size</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let report of reports" (click)="selectReport(report)">
+                    <td>
+                        <div class="report-name">{{ report.name }}</div>
+                        <div class="report-id">{{ report.id }}</div>
+                    </td>
+                    <td>
+                        <span class="type-badge" [ngClass]="'type-' + report.type">
+                            {{ getTypeLabel(report.type) }}
+                        </span>
+                    </td>
+                    <td>{{ report.date | date:'medium' }}</td>
+                    <td>
+                        <div class="status-indicator" [ngClass]="'status-' + report.status">
+                            <div class="status-dot"></div>
+                            <span>{{ report.status | titlecase }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="findings-summary">
+                            <span class="finding-count high">{{ report.findings.high }}</span>
+                            <span class="finding-count medium">{{ report.findings.medium }}</span>
+                            <span class="finding-count low">{{ report.findings.low }}</span>
+                        </div>
+                    </td>
+                    <td>{{ report.size }}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-sm"
+                                (click)="viewReport(report); $event.stopPropagation()"
+                                [disabled]="report.status !== 'ready'">
+                                View
+                            </button>
+                            <button class="btn btn-secondary btn-sm"
+                                (click)="downloadReport(report); $event.stopPropagation()"
+                                [disabled]="report.status !== 'ready'">
+                                Download
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Report Preview Modal -->
+    <div class="modal-overlay" [class.show]="selectedReport" (click)="closeModal()">
+        <div class="modal-content" (click)="$event.stopPropagation()" *ngIf="selectedReport">
+            <div class="modal-header">
+                <h3>{{ selectedReport.name }}</h3>
+                <button class="close-btn" (click)="closeModal()">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div class="report-preview">
+                    <div class="preview-header">
+                        <h4>Executive Summary</h4>
+                        <div class="report-meta">
+                            <span>Generated: {{ selectedReport.date | date:'fullDate' }}</span>
+                            <span>Type: {{ getTypeLabel(selectedReport.type) }}</span>
+                        </div>
+                    </div>
+
+                    <div class="preview-content">
+                        <div class="summary-section">
+                            <h5>Security Assessment Results</h5>
+                            <div class="findings-breakdown">
+                                <div class="finding-category">
+                                    <div class="category-header">
+                                        <span class="severity-badge severity-high">High Risk</span>
+                                        <span class="count">{{ selectedReport.findings.high }} issues</span>
+                                    </div>
+                                    <ul>
+                                        <li>SQL Injection vulnerabilities in patient data endpoints</li>
+                                        <li>Exposed API keys in configuration files</li>
+                                    </ul>
+                                </div>
+
+                                <div class="finding-category">
+                                    <div class="category-header">
+                                        <span class="severity-badge severity-medium">Medium Risk</span>
+                                        <span class="count">{{ selectedReport.findings.medium }} issues</span>
+                                    </div>
+                                    <ul>
+                                        <li>Missing HTTPS encryption on login forms</li>
+                                        <li>Insufficient input validation on form fields</li>
+                                        <li>Outdated security headers configuration</li>
+                                    </ul>
+                                </div>
+
+                                <div class="finding-category">
+                                    <div class="category-header">
+                                        <span class="severity-badge severity-low">Low Risk</span>
+                                        <span class="count">{{ selectedReport.findings.low }} issues</span>
+                                    </div>
+                                    <ul>
+                                        <li>Weak password policy requirements</li>
+                                        <li>Missing security monitoring alerts</li>
+                                        <li>Incomplete audit logging</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="compliance-section">
+                            <h5>Compliance Status</h5>
+                            <div class="compliance-grid">
+                                <div class="compliance-item">
+                                    <span class="compliance-standard">HIPAA Security Rule</span>
+                                    <div class="compliance-score">87%</div>
+                                </div>
+                                <div class="compliance-item">
+                                    <span class="compliance-standard">OWASP Top 10</span>
+                                    <div class="compliance-score">92%</div>
+                                </div>
+                                <div class="compliance-item">
+                                    <span class="compliance-standard">SOC 2 Type II</span>
+                                    <div class="compliance-score">78%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" (click)="closeModal()">Close</button>
+                <button class="btn btn-primary" (click)="downloadReport(selectedReport)">
+                    <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" />
+                    </svg>
+                    Download Full Report
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

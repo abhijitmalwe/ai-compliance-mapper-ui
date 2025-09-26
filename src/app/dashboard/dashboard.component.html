@@ -1,0 +1,198 @@
+<div class="dashboard">
+    <div class="dashboard-header">
+        <!-- <h1>Security Dashboard</h1> -->
+        <h1>Healthcare Compliance Monitoring Overview</h1>
+    </div>
+
+    <!-- Repository Integration (moved from Settings) -->
+    <div class="settings-card repo-integration">
+        <div class="card-header">
+            <h2>Repository Integration</h2>
+            <p>Connect your source code repositories for automated scanning</p>
+        </div>
+
+        <form class="settings-form" (ngSubmit)="saveRepoSettings()">
+            <div class="form-group">
+                <label for="github-url" class="form-label">GitHub Repository URL</label>
+                <input type="url" id="github-url" [(ngModel)]="repoSettings.githubUrl" name="githubUrl"
+                    class="form-input" placeholder="https://github.com/organization/repo" />
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="branch" class="form-label">Default Branch</label>
+                    <input type="text" id="branch" [(ngModel)]="repoSettings.branch" name="branch"
+                        class="form-input" placeholder="main" />
+                </div>
+                <div class="form-group">
+                    <label for="webhook-secret" class="form-label">Webhook Secret</label>
+                    <input type="password" id="webhook-secret" [(ngModel)]="repoSettings.webhookSecret"
+                        name="webhookSecret" class="form-input" placeholder="Enter webhook secret" />
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" />
+                    </svg>
+                    Save Integration
+                </button>
+                <button type="button" class="btn btn-secondary" (click)="testConnection()">
+                    Test Connection
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Metrics Cards -->
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <div class="metric-icon high-risk">
+                <svg width="24" height="24" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd"
+                        d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" />
+                </svg>
+            </div>
+            <div class="metric-content">
+                <h3>High Risk Issues</h3>
+                <div class="metric-value">{{ metrics.highRisk }}</div>
+                <div class="metric-change negative">+3 from last scan</div>
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-icon medium-risk">
+                <svg width="24" height="24" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd"
+                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" />
+                </svg>
+            </div>
+            <div class="metric-content">
+                <h3>Medium Risk Issues</h3>
+                <div class="metric-value">{{ metrics.mediumRisk }}</div>
+                <div class="metric-change neutral">-2 from last scan</div>
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-icon low-risk">
+                <svg width="24" height="24" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" />
+                </svg>
+            </div>
+            <div class="metric-content">
+                <h3>Low Risk Issues</h3>
+                <div class="metric-value">{{ metrics.lowRisk }}</div>
+                <div class="metric-change positive">-8 from last scan</div>
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-icon compliance">
+                <svg width="24" height="24" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd"
+                        d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" />
+                </svg>
+            </div>
+            <div class="metric-content">
+                <h3>Compliance Score</h3>
+                <div class="metric-value">{{ metrics.complianceScore }}%</div>
+                <div class="metric-change positive">+5% this month</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="dashboard-grid">
+        <!-- Scan Overview -->
+        <div class="card scan-overview">
+            <h2>Recent Scans</h2>
+            <div class="scan-list">
+                <div class="scan-item" *ngFor="let scan of recentScans">
+                    <div class="scan-info">
+                        <div class="scan-type">{{ scan.type }}</div>
+                        <div class="scan-time">{{ scan.timestamp | date:'short' }}</div>
+                    </div>
+                    <div class="scan-status" [ngClass]="scan.status">
+                        {{ scan.status }}
+                    </div>
+                    <div class="scan-findings">
+                        <span class="finding-count high">{{ scan.findings.high }}</span>
+                        <span class="finding-count medium">{{ scan.findings.medium }}</span>
+                        <span class="finding-count low">{{ scan.findings.low }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Risk Distribution -->
+        <div class="card risk-chart">
+            <h2>Risk Distribution</h2>
+            <div class="chart-container">
+                <div class="pie-chart">
+                    <div class="pie-segment high" [style.--angle]="riskChart.high + 'deg'"></div>
+                    <div class="pie-segment medium" [style.--angle]="riskChart.medium + 'deg'"></div>
+                    <div class="pie-segment low" [style.--angle]="riskChart.low + 'deg'"></div>
+                </div>
+                <div class="chart-legend">
+                    <div class="legend-item">
+                        <div class="legend-color high"></div>
+                        <span>High Risk ({{ metrics.highRisk }})</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color medium"></div>
+                        <span>Medium Risk ({{ metrics.mediumRisk }})</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color low"></div>
+                        <span>Low Risk ({{ metrics.lowRisk }})</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Compliance Coverage */
+        <div class="card compliance-coverage">
+          <h2>Compliance Coverage</h2>
+          <div class="compliance-standards">
+            <div class="standard-item" *ngFor="let standard of complianceStandards">
+              <div class="standard-header">
+                <span class="standard-name">{{ standard.name }}</span>
+                <span class="standard-coverage">{{ standard.coverage }}%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" [style.width.%]="standard.coverage"></div>
+              </div>
+              <div class="standard-details">
+                <span>{{ standard.covered }} of {{ standard.total }} controls</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Findings -->
+        <div class="card recent-findings">
+            <h2>Critical Findings</h2>
+            <div class="findings-list">
+                <div class="finding-item" *ngFor="let finding of criticalFindings">
+                    <div class="finding-severity">
+                        <span class="severity-badge" [ngClass]="'severity-' + finding.severity">
+                            {{ finding.severity }}
+                        </span>
+                    </div>
+                    <div class="finding-content">
+                        <h4>{{ finding.title }}</h4>
+                        <p>{{ finding.description }}</p>
+                        <div class="finding-meta">
+                            <span>{{ finding.file }}</span>
+                            <span>{{ finding.timestamp | date:'short' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

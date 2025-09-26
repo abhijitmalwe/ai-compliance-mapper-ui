@@ -1,0 +1,267 @@
+<div class="settings">
+    <div class="settings-header">
+        <h1>Settings</h1>
+        <p>Configure compliance monitoring and security scanning parameters</p>
+    </div>
+
+    <div class="settings-grid">
+        <!-- Repository Integration -->
+        <div class="settings-card">
+            <div class="card-header">
+                <h2>Repository Integration</h2>
+                <p>Connect your source code repositories for automated scanning</p>
+            </div>
+
+            <form class="settings-form" (ngSubmit)="saveRepoSettings()">
+                <div class="form-group">
+                    <label for="github-url" class="form-label">GitHub Repository URL</label>
+                    <input type="url" id="github-url" [(ngModel)]="repoSettings.githubUrl" name="githubUrl"
+                        class="form-input" placeholder="https://github.com/organization/repo" />
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="branch" class="form-label">Default Branch</label>
+                        <input type="text" id="branch" [(ngModel)]="repoSettings.branch" name="branch"
+                            class="form-input" placeholder="main" />
+                    </div>
+                    <div class="form-group">
+                        <label for="webhook-secret" class="form-label">Webhook Secret</label>
+                        <input type="password" id="webhook-secret" [(ngModel)]="repoSettings.webhookSecret"
+                            name="webhookSecret" class="form-input" placeholder="Enter webhook secret" />
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd"
+                                d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" />
+                        </svg>
+                        Save Integration
+                    </button>
+                    <button type="button" class="btn btn-secondary" (click)="testConnection()">
+                        Test Connection
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- API Keys Management -->
+        <div class="settings-card">
+            <div class="card-header">
+                <h2>AI Analysis Configuration</h2>
+                <p>Configure AI-powered vulnerability analysis services</p>
+            </div>
+
+            <div class="api-keys-section">
+                <div class="api-key-item" *ngFor="let key of apiKeys">
+                    <div class="api-key-info">
+                        <div class="api-key-name">{{ key.name }}</div>
+                        <div class="api-key-status" [ngClass]="key.status">
+                            <div class="status-dot"></div>
+                            {{ key.status | titlecase }}
+                        </div>
+                    </div>
+                    <div class="api-key-actions">
+                        <button class="btn btn-secondary btn-sm" (click)="editApiKey(key)">Edit</button>
+                        <button class="btn btn-danger btn-sm" (click)="revokeApiKey(key)">Revoke</button>
+                    </div>
+                </div>
+
+                <button class="btn btn-secondary add-key-btn" (click)="showAddKeyForm = true">
+                    <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" />
+                    </svg>
+                    Add API Key
+                </button>
+
+                <!-- Add Key Form -->
+                <form *ngIf="showAddKeyForm" class="add-key-form" (ngSubmit)="addApiKey()">
+                    <div class="form-group">
+                        <label for="service-type" class="form-label">Service Provider</label>
+                        <select id="service-type" [(ngModel)]="newApiKey.service" name="service" class="form-select">
+                            <option value="">Select Service</option>
+                            <option value="huggingface">Hugging Face</option>
+                            <option value="ollama">Ollama</option>
+                            <option value="openai">OpenAI</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="api-key" class="form-label">API Key</label>
+                        <input type="password" id="api-key" [(ngModel)]="newApiKey.key" name="apiKey" class="form-input"
+                            placeholder="Enter API key" />
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Add Key</button>
+                        <button type="button" class="btn btn-secondary" (click)="showAddKeyForm = false">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Scan Scheduler -->
+        <div class="settings-card">
+            <div class="card-header">
+                <h2>Scan Scheduling</h2>
+                <p>Configure automated security scanning frequency and triggers</p>
+            </div>
+
+            <form class="settings-form" (ngSubmit)="saveSchedulerSettings()">
+                <div class="schedule-options">
+                    <div class="schedule-option">
+                        <label class="checkbox-label">
+                            <input type="checkbox" [(ngModel)]="schedulerSettings.onPush" name="onPush" />
+                            <span class="checkbox-custom"></span>
+                            <div class="option-content">
+                                <div class="option-title">Scan on Push</div>
+                                <div class="option-description">Automatically trigger scans when code is pushed to
+                                    repository</div>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="schedule-option">
+                        <label class="checkbox-label">
+                            <input type="checkbox" [(ngModel)]="schedulerSettings.nightly" name="nightly" />
+                            <span class="checkbox-custom"></span>
+                            <div class="option-content">
+                                <div class="option-title">Nightly Scans</div>
+                                <div class="option-description">Run comprehensive scans every night at 2:00 AM UTC</div>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="schedule-option">
+                        <label class="checkbox-label">
+                            <input type="checkbox" [(ngModel)]="schedulerSettings.weekly" name="weekly" />
+                            <span class="checkbox-custom"></span>
+                            <div class="option-content">
+                                <div class="option-title">Weekly Full Audit</div>
+                                <div class="option-description">Complete compliance audit every Sunday</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="scan-types">
+                    <h3>Scan Types</h3>
+                    <div class="scan-type-grid">
+                        <label class="scan-type-option">
+                            <input type="checkbox" [(ngModel)]="schedulerSettings.scanTypes.sast" name="sast" />
+                            <div class="scan-type-card">
+                                <div class="scan-type-icon">
+                                    <svg width="24" height="24" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd"
+                                            d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z" />
+                                    </svg>
+                                </div>
+                                <div class="scan-type-title">SAST</div>
+                                <div class="scan-type-description">Static Application Security Testing</div>
+                            </div>
+                        </label>
+
+                        <label class="scan-type-option">
+                            <input type="checkbox" [(ngModel)]="schedulerSettings.scanTypes.dast" name="dast" />
+                            <div class="scan-type-card">
+                                <div class="scan-type-icon">
+                                    <svg width="24" height="24" viewBox="0 0 20 20" fill="currentColor">
+                                        <path
+                                            d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
+                                    </svg>
+                                </div>
+                                <div class="scan-type-title">DAST</div>
+                                <div class="scan-type-description">Dynamic Application Security Testing</div>
+                            </div>
+                        </label>
+
+                        <label class="scan-type-option">
+                            <input type="checkbox" [(ngModel)]="schedulerSettings.scanTypes.secrets" name="secrets" />
+                            <div class="scan-type-card">
+                                <div class="scan-type-icon">
+                                    <svg width="24" height="24" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd"
+                                            d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" />
+                                    </svg>
+                                </div>
+                                <div class="scan-type-title">Secrets</div>
+                                <div class="scan-type-description">Secret & Credential Detection</div>
+                            </div>
+                        </label>
+
+                        <label class="scan-type-option">
+                            <input type="checkbox" [(ngModel)]="schedulerSettings.scanTypes.compliance"
+                                name="compliance" />
+                            <div class="scan-type-card">
+                                <div class="scan-type-icon">
+                                    <svg width="24" height="24" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd"
+                                            d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" />
+                                    </svg>
+                                </div>
+                                <div class="scan-type-title">Compliance</div>
+                                <div class="scan-type-description">HIPAA & OWASP Compliance Checks</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save Schedule</button>
+                    <button type="button" class="btn btn-secondary" (click)="runManualScan()">Run Manual Scan</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Notification Settings -->
+        <div class="settings-card">
+            <div class="card-header">
+                <h2>Notifications</h2>
+                <p>Configure alert preferences and notification channels</p>
+            </div>
+
+            <form class="settings-form" (ngSubmit)="saveNotificationSettings()">
+                <div class="notification-channels">
+                    <div class="channel-option">
+                        <label class="checkbox-label">
+                            <input type="checkbox" [(ngModel)]="notificationSettings.email" name="email" />
+                            <span class="checkbox-custom"></span>
+                            <div class="option-content">
+                                <div class="option-title">Email Notifications</div>
+                                <div class="option-description">Receive alerts via email for high-severity findings
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="channel-option">
+                        <label class="checkbox-label">
+                            <input type="checkbox" [(ngModel)]="notificationSettings.slack" name="slack" />
+                            <span class="checkbox-custom"></span>
+                            <div class="option-content">
+                                <div class="option-title">Slack Integration</div>
+                                <div class="option-description">Send scan results to Slack channels</div>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="channel-option">
+                        <label class="checkbox-label">
+                            <input type="checkbox" [(ngModel)]="notificationSettings.webhook" name="webhook" />
+                            <span class="checkbox-custom"></span>
+                            <div class="option-content">
+                                <div class="option-title">Webhook Notifications</div>
+                                <div class="option-description">POST scan results to custom webhook endpoints</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save Preferences</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
