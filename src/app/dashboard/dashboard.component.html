@@ -1,10 +1,8 @@
-<div class="dashboard">
+<!-- <div class="dashboard">
     <div class="dashboard-header">
-        <!-- <h1>Security Dashboard</h1> -->
         <h1>Healthcare Compliance Monitoring Overview</h1>
     </div>
 
-    <!-- Repository Integration (moved from Settings) -->
     <div class="settings-card repo-integration">
         <div class="card-header">
             <h2>Repository Integration</h2>
@@ -46,7 +44,6 @@
         </form>
     </div>
 
-    <!-- Metrics Cards -->
     <div class="metrics-grid">
         <div class="metric-card">
             <div class="metric-icon high-risk">
@@ -105,9 +102,7 @@
         </div>
     </div>
 
-    <!-- Main Content Grid -->
     <div class="dashboard-grid">
-        <!-- Scan Overview -->
         <div class="card scan-overview">
             <h2>Recent Scans</h2>
             <div class="scan-list">
@@ -128,7 +123,6 @@
             </div>
         </div>
 
-        <!-- Risk Distribution -->
         <div class="card risk-chart">
             <h2>Risk Distribution</h2>
             <div class="chart-container">
@@ -154,7 +148,6 @@
             </div>
         </div>
 
-        <!-- Compliance Coverage */
         <div class="card compliance-coverage">
           <h2>Compliance Coverage</h2>
           <div class="compliance-standards">
@@ -173,7 +166,6 @@
           </div>
         </div>
 
-        <!-- Recent Findings -->
         <div class="card recent-findings">
             <h2>Critical Findings</h2>
             <div class="findings-list">
@@ -195,4 +187,217 @@
             </div>
         </div>
     </div>
+</div> -->
+
+<div class="dashboard-container">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div class="header-content">
+      <div class="header-left">
+        <div class="app-logo">
+          <div class="logo-icon">
+            <svg width="50" height="50" viewBox="0 0 24 24" fill="none">
+              <rect width="50" height="50" rx="6" fill="#3b82f6"/>
+              <path d="M12 5l5 3.75v11.25l-5 3.75-5-3.75V8.75L12 5z" fill="white"/>
+              <circle cx="12" cy="12" r="3.75" fill="#3b82f6"/>
+            </svg>
+          </div>
+          <div class="app-info">
+            <h1>HIPAA Compliance Monitor</h1>
+            <p>Healthcare Code Security Analysis</p>
+          </div>
+        </div>
+      </div>
+      <div class="header-right">
+        <button class="btn-alerts">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/>
+          </svg>
+          Alerts
+        </button>
+        <button class="btn-export">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"/>
+          </svg>
+          Export Report
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Compliance Check -->
+  <div class="quick-check-section">
+    <div class="quick-check-card">
+      <div class="quick-check-header">
+        <div class="step-number"><i>i</i></div>
+        <div class="step-content">
+          <h3>Quick Compliance Check</h3>
+          <p>Paste your repository URL, select a branch, and instantly analyze your code for HIPAA compliance violations. Get detailed findings with remediation suggestions.</p>
+        </div>
+      </div>
+      
+      <div class="quick-check-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Repository URL</label>
+            <div class="input-with-icon">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z"/>
+              </svg>
+              <input 
+                type="text" 
+                [(ngModel)]="repositoryUrl" 
+                placeholder="https://github.com/username/repo"
+                class="form-input"
+              />
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label>Branch Name</label>
+            <select [(ngModel)]="selectedBranch" class="form-select">
+              <option value="main">main</option>
+              <option value="develop">develop</option>
+              <option value="staging">staging</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <button class="btn-test-compliance" (click)="testCompliance()" [disabled]="isLoading">
+              <svg *ngIf="!isLoading" width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/>
+              </svg>
+              <svg *ngIf="isLoading" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="animate-spin">
+                <path d="M12,1A11,11,0,1,0,23,12,11,11,0,0,0,12,1Zm0,19a8,8,0,1,1,8-8A8,8,0,0,1,12,20Z" opacity=".25"/>
+                <path d="M10.14,1.16a11,11,0,0,0-9,8.92A1.59,1.59,0,0,0,2.46,12,1.52,1.52,0,0,0,4.11,10.7a8,8,0,0,1,6.66-6.61A1.42,1.42,0,0,0,12,2.69h0A1.57,1.57,0,0,0,10.14,1.16Z"/>
+              </svg>
+              {{ isLoading ? 'Analyzing...' : 'Test Compliance' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compliance Overview -->
+  <div class="compliance-overview-section">
+    <div class="section-header">
+      <h2>Compliance Overview</h2>
+      <span class="last-scan">Last scan: 2 minutes ago</span>
+    </div>
+    
+    <div class="overview-cards">
+      <div class="overview-card score-card">
+        <div class="score-circle text-center" style="position: relative; width: 80px; height: 80px; margin: 0 auto;">
+          <svg width="80" height="80" viewBox="0 0 80 80" style="transform: rotate(-90deg);">
+            <circle cx="40" cy="40" r="36" stroke="#e5e7eb" stroke-width="8" fill="none"></circle>
+            <circle cx="40" cy="40" r="36" stroke="#10b981" stroke-width="8" fill="none"
+              stroke-dasharray="226"
+              [attr.stroke-dashoffset]="226 - (overallScore * 2.26)"
+              stroke-linecap="round"></circle>
+          </svg>
+          <span style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; font-weight: bold; color: #111827;">{{ overallScore }}%</span>
+        </div>
+        <div class="card-label">Overall Score</div>
+      </div>
+      
+      <div class="overview-card critical-card">
+        <div class="card-icon critical">
+          <svg width="70" height="70" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"/>
+          </svg>
+        </div>
+        <div class="card-value">{{ criticalIssues }}</div>
+        <div class="card-label">Critical Issues</div>
+      </div>
+      
+      <div class="overview-card medium-card">
+        <div class="card-icon medium">
+          <svg width="70" height="70" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"/>
+          </svg>
+        </div>
+        <div class="card-value">{{ mediumIssues }}</div>
+        <div class="card-label">Medium Issues</div>
+      </div>
+      
+      <div class="overview-card passed-card">
+        <div class="card-icon passed">
+          <svg width="70" height="70" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/>
+          </svg>
+        </div>
+        <div class="card-value">{{ passedChecks }}</div>
+        <div class="card-label">Passed Checks</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Security Findings -->
+  <div class="security-findings-section">
+    <div class="section-header">
+      <h2>Security Findings</h2>
+      <div class="findings-controls">
+        <select class="severity-filter" [(ngModel)]="selectedSeverity" (change)="filterFindings()">
+          <option value="">All Severities</option>
+          <option value="critical">Critical</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+        <button class="btn-filter">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z"/>
+          </svg>
+          Filter
+        </button>
+      </div>
+    </div>
+    
+    <div class="findings-list">
+      <div class="finding-item" *ngFor="let finding of filteredFindings" [class]="finding.severity">
+        <div class="finding-header">
+          <div class="severity-badge" [class]="finding.severity">{{ finding.severity | titlecase }}</div>
+          <h3>{{ finding.title }}</h3>
+          <button class="finding-expand" (click)="toggleFinding(finding)">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" 
+                 [class.rotate-90]="finding.expanded">
+              <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"/>
+            </svg>
+          </button>
+        </div>
+        
+        <div class="finding-content" [class.expanded]="finding.expanded">
+          <p>{{ finding.description }}</p>
+          
+          <div class="finding-details">
+            <div class="detail-item">
+              <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 0v12h8V4H6z"/>
+              </svg>
+              <span>{{ finding.file }}</span>
+            </div>
+            <div class="detail-item">
+              <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"/>
+              </svg>
+              <span>{{ finding.timeAgo }}</span>
+            </div>
+          </div>
+          
+          <div class="finding-recommendation">
+            <strong>Recommendation:</strong> {{ finding.recommendation }}
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="load-more-section">
+      <button class="btn-load-more" (click)="loadMoreFindings()">
+        Load More Findings
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
 </div>
