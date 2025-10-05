@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { HttpClientModule } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { importProvidersFrom } from '@angular/core';
 
@@ -40,6 +41,7 @@ export class App {}
 bootstrapApplication(App, {
   providers: [
     provideRouter(routes),
-    importProvidersFrom(CommonModule)
+    importProvidersFrom(CommonModule),
+    importProvidersFrom(HttpClientModule)
   ]
 });

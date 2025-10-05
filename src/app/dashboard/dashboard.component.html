@@ -215,7 +215,7 @@
           </svg>
           Alerts
         </button>
-        <button class="btn-export">
+        <button class="btn-export" (click)="exportReport()" [disabled]="isLoading || !isExportEnabled">
           <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
             <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"/>
           </svg>
@@ -259,6 +259,7 @@
               <option value="main">main</option>
               <option value="develop">develop</option>
               <option value="staging">staging</option>
+              <option value="master">master</option>
             </select>
           </div>
           
@@ -354,7 +355,7 @@
     </div>
     
     <div class="findings-list">
-      <div class="finding-item" *ngFor="let finding of filteredFindings" [class]="finding.severity">
+      <div class="finding-item" *ngFor="let finding of filteredFindings" [ngClass]="['finding-item', finding.severity]"(click)="finding.expanded = !finding.expanded">
         <div class="finding-header">
           <div class="severity-badge" [class]="finding.severity">{{ finding.severity | titlecase }}</div>
           <h3>{{ finding.title }}</h3>
