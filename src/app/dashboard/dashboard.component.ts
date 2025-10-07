@@ -411,86 +411,182 @@ export class DashboardComponent {
   // }
 
   exportReport(): void {
-    if (!this.allFindings || this.allFindings.length === 0) {
-      alert('⚠️ No findings available to export.');
-      return;
-    }
-
-    const doc = new jsPDF();
-    const currentDate = new Date().toLocaleString();
-
-    // --- 1️⃣ Report Header ---
-    doc.setFontSize(18);
-    doc.text('HIPAA Compliance Scan Report', 14, 20);
-    doc.setFontSize(11);
-    doc.setTextColor(100);
-    doc.text(`Generated on: ${currentDate}`, 14, 28);
-    doc.text(`Repository: ${this.repositoryUrl}`, 14, 34);
-    doc.text(`Branch: ${this.selectedBranch}`, 14, 40);
-
-    // --- 2️⃣ Summary Section ---
-    doc.setFontSize(13);
-    doc.setTextColor(0);
-    doc.text('Summary:', 14, 50);
-
-    autoTable(doc, {
-      startY: 54,
-      head: [['Metric', 'Value']],
-      body: [
-        ['Overall Score', this.overallScore.toString()],
-        ['Critical Issues', this.criticalIssues.toString()],
-        ['Medium Issues', this.mediumIssues.toString()],
-        ['Passed Checks', this.passedChecks.toString()],
-      ],
-      theme: 'striped',
-      styles: { fontSize: 10 },
-      headStyles: { fillColor: [0, 57, 107] },
-    });
-
-    // --- 3️⃣ Risk Findings Table ---
-    let startY = (doc as any).lastAutoTable.finalY + 10;
-    doc.setFontSize(13);
-    doc.setTextColor(0);
-    doc.text('Detailed Risk Findings:', 14, startY);
-
-    // Prepare data for the table
-    const findingsData = this.allFindings.map((f: any, index: number) => [
-      index + 1,
-      f.file || '-',
-      f.issue || '-',
-      f.evidence || '-',
-      f.recommendation || '-',
-      f.severity.toUpperCase(),
-    ]);
-
-    // --- 4️⃣ Color by Severity ---
-    autoTable(doc, {
-      startY: startY + 6,
-      head: [['#', 'File', 'Issue', 'Evidence', 'Recommendation', 'Severity']],
-      body: findingsData,
-      theme: 'grid',
-      styles: {
-        fontSize: 9,
-        cellPadding: 3,
-        overflow: 'linebreak',
-        valign: 'middle',
-      },
-      headStyles: { fillColor: [0, 57, 107], textColor: 255 },
-      didParseCell: (data) => {
-        if (data.section === 'body' && data.column.index === 5) {
-          const sev = (data.cell.text[0] || '').toLowerCase();
-          if (sev === 'critical')
-            data.cell.styles.textColor = [255, 0, 0]; // red
-          else if (sev === 'medium')
-            data.cell.styles.textColor = [255, 140, 0]; // orange
-          else if (sev === 'low') data.cell.styles.textColor = [0, 128, 0]; // green
-        }
-      },
-    });
-
-    // --- 5️⃣ Save PDF ---
-    doc.save('compliance-scan-report.pdf');
+  if (!this.allFindings || this.allFindings.length === 0) {
+    alert('⚠️ No findings available to export.');
+    return;
   }
+
+  // ✅ Use Landscape for wider width
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const marginLeft = 40;
+  const currentDate = new Date().toLocaleString();
+
+  // --- 1️⃣ Report Header ---
+  doc.setFontSize(20);
+  doc.text('HIPAA Compliance Scan Report', marginLeft, 40);
+  doc.setFontSize(11);
+  doc.setTextColor(100);
+  doc.text(`Generated on: ${currentDate}`, marginLeft, 60);
+  doc.text(`Repository: ${this.repositoryUrl}`, marginLeft, 75);
+  doc.text(`Branch: ${this.selectedBranch}`, marginLeft, 90);
+
+  // --- 2️⃣ Summary Section ---
+  doc.setFontSize(13);
+  doc.setTextColor(0);
+  doc.text('Summary:', marginLeft, 110);
+
+  autoTable(doc, {
+    startY: 120,
+    head: [['Metric', 'Value']],
+    body: [
+      ['Overall Score', this.overallScore.toString()],
+      ['Critical Issues', this.criticalIssues.toString()],
+      ['Medium Issues', this.mediumIssues.toString()],
+      ['Passed Checks', this.passedChecks.toString()],
+    ],
+    theme: 'striped',
+    styles: { fontSize: 10 },
+    headStyles: { fillColor: [0, 57, 107], textColor: 255 },
+    margin: { left: marginLeft },
+    tableWidth: pageWidth - marginLeft * 2,
+  });
+
+  // --- 3️⃣ Risk Findings Section ---
+  let startY = (doc as any).lastAutoTable.finalY + 30;
+  doc.setFontSize(13);
+  doc.text('Detailed Risk Findings:', marginLeft, startY - 10);
+
+  // Prepare data for the findings table
+  const findingsData = this.allFindings.map((f: any, index: number) => [
+    index + 1,
+    f.file || '-',
+    f.issue || '-',
+    f.evidence || '-',
+    f.recommendation || '-',
+    f.severity ? f.severity.toUpperCase() : '-',
+  ]);
+
+  // --- 4️⃣ Single Unified Findings Table ---
+  autoTable(doc, {
+    startY,
+    head: [['#', 'File', 'Issue', 'Evidence', 'Recommendation', 'Severity']],
+    body: findingsData,
+    theme: 'grid',
+    styles: {
+      fontSize: 9,
+      cellPadding: 4,
+      overflow: 'linebreak',
+      valign: 'middle',
+      lineColor: [230, 230, 230],
+      lineWidth: 0.2,
+    },
+    columnStyles: {
+      0: { cellWidth: 30 }, // #
+      1: { cellWidth: 150 }, // File
+      2: { cellWidth: 160 }, // Issue
+      3: { cellWidth: 160 }, // Evidence
+      4: { cellWidth: 180 }, // Recommendation
+      5: { cellWidth: 70 },  // Severity
+    },
+    headStyles: { fillColor: [0, 57, 107], textColor: 255 },
+    didParseCell: (data) => {
+      if (data.section === 'body' && data.column.index === 5) {
+        const sev = (data.cell.text[0] || '').toLowerCase();
+        if (sev === 'critical') data.cell.styles.textColor = [255, 0, 0]; // red
+        else if (sev === 'medium') data.cell.styles.textColor = [255, 140, 0]; // orange
+        else if (sev === 'low') data.cell.styles.textColor = [0, 128, 0]; // green
+        else data.cell.styles.textColor = [0, 0, 0];
+      }
+    },
+    margin: { left: marginLeft, right: marginLeft },
+    tableWidth: pageWidth - marginLeft * 2,
+  });
+
+  // --- 5️⃣ Save PDF ---
+  doc.save('compliance-scan-report.pdf');
+}
+  // exportReport(): void {
+  //   if (!this.allFindings || this.allFindings.length === 0) {
+  //     alert('⚠️ No findings available to export.');
+  //     return;
+  //   }
+
+  //   const doc = new jsPDF();
+  //   const currentDate = new Date().toLocaleString();
+
+  //   // --- 1️⃣ Report Header ---
+  //   doc.setFontSize(18);
+  //   doc.text('HIPAA Compliance Scan Report', 14, 20);
+  //   doc.setFontSize(11);
+  //   doc.setTextColor(100);
+  //   doc.text(`Generated on: ${currentDate}`, 14, 28);
+  //   doc.text(`Repository: ${this.repositoryUrl}`, 14, 34);
+  //   doc.text(`Branch: ${this.selectedBranch}`, 14, 40);
+
+  //   // --- 2️⃣ Summary Section ---
+  //   doc.setFontSize(13);
+  //   doc.setTextColor(0);
+  //   doc.text('Summary:', 14, 50);
+
+  //   autoTable(doc, {
+  //     startY: 54,
+  //     head: [['Metric', 'Value']],
+  //     body: [
+  //       ['Overall Score', this.overallScore.toString()],
+  //       ['Critical Issues', this.criticalIssues.toString()],
+  //       ['Medium Issues', this.mediumIssues.toString()],
+  //       ['Passed Checks', this.passedChecks.toString()],
+  //     ],
+  //     theme: 'striped',
+  //     styles: { fontSize: 10 },
+  //     headStyles: { fillColor: [0, 57, 107] },
+  //   });
+
+  //   // --- 3️⃣ Risk Findings Table ---
+  //   let startY = (doc as any).lastAutoTable.finalY + 10;
+  //   doc.setFontSize(13);
+  //   doc.setTextColor(0);
+  //   doc.text('Detailed Risk Findings:', 14, startY);
+
+  //   // Prepare data for the table
+  //   const findingsData = this.allFindings.map((f: any, index: number) => [
+  //     index + 1,
+  //     f.file || '-',
+  //     f.issue || '-',
+  //     f.evidence || '-',
+  //     f.recommendation || '-',
+  //     f.severity.toUpperCase(),
+  //   ]);
+
+  //   // --- 4️⃣ Color by Severity ---
+  //   autoTable(doc, {
+  //     startY: startY + 6,
+  //     head: [['#', 'File', 'Issue', 'Evidence', 'Recommendation', 'Severity']],
+  //     body: findingsData,
+  //     theme: 'grid',
+  //     styles: {
+  //       fontSize: 9,
+  //       cellPadding: 3,
+  //       overflow: 'linebreak',
+  //       valign: 'middle',
+  //     },
+  //     headStyles: { fillColor: [0, 57, 107], textColor: 255 },
+  //     didParseCell: (data) => {
+  //       if (data.section === 'body' && data.column.index === 5) {
+  //         const sev = (data.cell.text[0] || '').toLowerCase();
+  //         if (sev === 'critical')
+  //           data.cell.styles.textColor = [255, 0, 0]; // red
+  //         else if (sev === 'medium')
+  //           data.cell.styles.textColor = [255, 140, 0]; // orange
+  //         else if (sev === 'low') data.cell.styles.textColor = [0, 128, 0]; // green
+  //       }
+  //     },
+  //   });
+
+  //   // --- 5️⃣ Save PDF ---
+  //   doc.save('compliance-scan-report.pdf');
+  // }
 
   toggleFinding(finding: SecurityFinding): void {
     finding.expanded = !finding.expanded;
